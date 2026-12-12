@@ -1,0 +1,601 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Fuente de Panel",
+  "description": "Una fuente le dice a Panel cómo leer un sitio: dónde está el catálogo, cómo sacar la lista de capítulos y de dónde salen las imágenes.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "base",
+    "browse",
+    "chapters",
+    "pages"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Ruta a este archivo (para que tu editor te ayude). Panel la ignora."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Identificador único: letras, números, - o _ (por ejemplo \"misitio\"). No lo cambies después de publicarla."
+    },
+    "name": {
+      "type": "string",
+      "description": "Nombre visible (\"Mi Sitio\")."
+    },
+    "lang": {
+      "type": "string",
+      "description": "Idioma: \"es\", \"en\"… o \"multi\" si se elige en las opciones."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Versión: la sube sola la acción de GitHub cada vez que cambiás el archivo."
+    },
+    "base": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "Dirección principal del sitio, sin barra al final (\"https://misitio.com\")."
+    },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Otros dominios del mismo sitio (por ejemplo donde están las imágenes) para mandarles los mismos encabezados."
+    },
+    "delay_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Espera mínima entre pedidos, en milisegundos. Sé amable con el sitio: 500 a 2000."
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Encabezados para todos los pedidos (por ejemplo {\"Referer\": \"https://misitio.com/\"})."
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "html",
+        "json"
+      ],
+      "description": "\"html\" (lo normal: se leen páginas con selectores CSS) o \"json\" (el sitio tiene una API)."
+    },
+    "series_path": {
+      "type": "string",
+      "description": "Parte de la dirección que tienen las series (\"/series/\"). Sirve para importar una página guardada."
+    },
+    "anilist_links": {
+      "type": "boolean",
+      "description": "La ficha de la serie trae un enlace a AniList."
+    },
+    "nsfw": {
+      "type": "boolean",
+      "description": "Solo para mayores (Panel avisa al instalar)."
+    },
+    "options": {
+      "type": "array",
+      "description": "Opciones que elige quien la usa (por ejemplo el idioma). Cada elección define variables que se usan en las direcciones como {nombre}.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identificador de la opción."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nombre visible (\"Idioma\")."
+          },
+          "default": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Cuál viene elegida (0 = la primera)."
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Nombre visible (\"Español\")."
+                },
+                "vars": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Variables de esta elección ({\"lang\": \"es\"} → {lang} en las direcciones)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "browse": {
+      "type": "object",
+      "description": "El catálogo y la búsqueda.",
+      "required": [
+        "url",
+        "item",
+        "title"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Dirección del catálogo. Variables: {base} {query} {query_part} {sort} {sort_raw} {order} {offset} {page} {filters} y las de las opciones."
+        },
+        "search_url": {
+          "type": "string",
+          "description": "Si el sitio busca en otra página: dirección para buscar con texto (mismas variables)."
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Cuántas series trae cada página (Panel pide la siguiente si llegó esta cantidad). Si el sitio no tiene más páginas, poné uno más de lo que trae."
+        },
+        "item": {
+          "type": "string",
+          "description": "Selector CSS de cada resultado (\"div.serie\")."
+        },
+        "title": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "link": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\"). Por defecto: \"@href\"."
+        },
+        "cover": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "cover_replace": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Reemplazos en la dirección de la portada ([\"/chica/\", \"/grande/\"])."
+        },
+        "link_between": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Si el enlace no va a la serie: se toma lo que hay entre estos dos textos de link y se arma la dirección con link_template."
+        },
+        "link_template": {
+          "type": "string",
+          "description": "Dirección de la serie con {id} y {base} (se usa con link_between)."
+        },
+        "query_strip": {
+          "type": "string",
+          "description": "Caracteres que se sacan del texto buscado."
+        },
+        "query_param": {
+          "type": "string",
+          "description": "Si se busca con texto, {query_part} queda \"&<este nombre>=<texto>\"."
+        },
+        "order_values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Valores para {order}: [ascendente, descendente]."
+        },
+        "vars": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Variables fijas extra para la dirección."
+        }
+      }
+    },
+    "filters": {
+      "type": "object",
+      "description": "Órdenes y filtros de Explorar.",
+      "properties": {
+        "sorts": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Órdenes: [nombre visible, valor para {sort}]. El primero es \"Populares\"."
+        },
+        "search_sort": {
+          "type": "string",
+          "description": "Orden al buscar con texto."
+        },
+        "types": {
+          "type": "object",
+          "required": [
+            "param"
+          ],
+          "properties": {
+            "param": {
+              "type": "string",
+              "description": "Nombre del parámetro en la dirección para incluir (por ejemplo \"genre\")."
+            },
+            "exclude_param": {
+              "type": "string",
+              "description": "Parámetro para excluir (si el sitio lo permite)."
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "description": "Opciones: [nombre visible, valor que va en la dirección]."
+            },
+            "options_from": {
+              "type": "object",
+              "description": "O pedirlas al sitio.",
+              "required": [
+                "url",
+                "item",
+                "name",
+                "value"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "Dirección."
+                },
+                "item": {
+                  "type": "string",
+                  "description": "Cada opción."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+                }
+              }
+            }
+          }
+        },
+        "tags": {
+          "type": "object",
+          "required": [
+            "param"
+          ],
+          "properties": {
+            "param": {
+              "type": "string",
+              "description": "Nombre del parámetro en la dirección para incluir (por ejemplo \"genre\")."
+            },
+            "exclude_param": {
+              "type": "string",
+              "description": "Parámetro para excluir (si el sitio lo permite)."
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "description": "Opciones: [nombre visible, valor que va en la dirección]."
+            },
+            "options_from": {
+              "type": "object",
+              "description": "O pedirlas al sitio.",
+              "required": [
+                "url",
+                "item",
+                "name",
+                "value"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "Dirección."
+                },
+                "item": {
+                  "type": "string",
+                  "description": "Cada opción."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+                }
+              }
+            }
+          }
+        },
+        "status": {
+          "type": "object",
+          "required": [
+            "param"
+          ],
+          "properties": {
+            "param": {
+              "type": "string",
+              "description": "Nombre del parámetro en la dirección para incluir (por ejemplo \"genre\")."
+            },
+            "exclude_param": {
+              "type": "string",
+              "description": "Parámetro para excluir (si el sitio lo permite)."
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "description": "Opciones: [nombre visible, valor que va en la dirección]."
+            },
+            "options_from": {
+              "type": "object",
+              "description": "O pedirlas al sitio.",
+              "required": [
+                "url",
+                "item",
+                "name",
+                "value"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "Dirección."
+                },
+                "item": {
+                  "type": "string",
+                  "description": "Cada opción."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+                }
+              }
+            }
+          }
+        },
+        "always_exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Etiquetas que siempre se excluyen."
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "description": "Filas del inicio. Usá estos nombres para que se mezclen con las de otras fuentes: \"RECIÉN SALIDOS\" (capítulos nuevos) y \"NUEVOS\" (series nuevas).",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "sort"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre de la fila."
+          },
+          "sort": {
+            "type": "string",
+            "description": "Valor para {sort}."
+          }
+        }
+      }
+    },
+    "chapters": {
+      "type": "object",
+      "description": "La lista de capítulos de una serie, del primero al último.",
+      "required": [
+        "url",
+        "item",
+        "name"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Dirección de la lista. Variables: {series} (dirección de la serie), {series_id} y {base}."
+        },
+        "id_after": {
+          "type": "string",
+          "description": "Cómo sacar {series_id}: lo que viene después de este texto hasta la próxima \"/\" (\"/series/\")."
+        },
+        "item": {
+          "type": "string",
+          "description": "Selector CSS de cada capítulo."
+        },
+        "name": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "link": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\"). Por defecto: \"@href\"."
+        },
+        "date": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "newest_first": {
+          "type": "boolean",
+          "description": "La página los lista del último al primero."
+        },
+        "next_page": {
+          "type": "string",
+          "description": "Si la lista viene en varias páginas: regla para el enlace a la siguiente (\"a.next@href\")."
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Solo API: cuántos trae cada pedido."
+        },
+        "total": {
+          "type": "string",
+          "description": "Solo API: dónde dice el total."
+        },
+        "skip_if": {
+          "type": "string",
+          "description": "Se saltean los que tengan algo en esta regla."
+        },
+        "dedupe": {
+          "type": "string",
+          "description": "Si dos tienen lo mismo en esta regla (el número), queda el primero."
+        },
+        "sort_by_number": {
+          "type": "boolean",
+          "description": "Ordenar por el número de dedupe."
+        }
+      }
+    },
+    "pages": {
+      "type": "object",
+      "description": "Las imágenes de un capítulo.",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Dirección de la página del capítulo. Variables: {chapter}, {chapter_id}, {base}."
+        },
+        "id_after": {
+          "type": "string",
+          "description": "Cómo sacar {chapter_id}."
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Selectores CSS de las imágenes; se prueban en orden y gana el primero que encuentre 2 o más."
+        },
+        "attrs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Atributos donde puede estar la imagen (por defecto src, data-src, data-lazy-src)."
+        },
+        "json_attr": {
+          "type": "string",
+          "description": "Si la lista de imágenes está como JSON en un atributo (\"div[data-pages]@data-pages\"); se usan item e image."
+        },
+        "item": {
+          "type": "string",
+          "description": "JSON: dónde está la lista de imágenes."
+        },
+        "image": {
+          "type": "string",
+          "description": "JSON: la dirección de cada imagen (o plantilla con {ruta})."
+        },
+        "retry_headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Si no aparece nada, se pide de nuevo con estos encabezados."
+        },
+        "fallback_contains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Último recurso: imágenes cuya dirección tenga alguna de estas palabras."
+        }
+      }
+    },
+    "details": {
+      "type": "object",
+      "description": "La ficha de la serie (opcional).",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Dirección de la ficha si no es la de la serie."
+        },
+        "id_after": {
+          "type": "string",
+          "description": "Cómo sacar {series_id}."
+        },
+        "title": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "synopsis": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "genres": {
+          "type": "string",
+          "description": "Selector de cada género (se juntan todos)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "kind": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "year": {
+          "type": "string",
+          "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
+        },
+        "anilist": {
+          "type": "string",
+          "description": "Regla para el número de AniList."
+        }
+      }
+    }
+  }
+}

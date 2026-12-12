@@ -1,0 +1,103 @@
+{
+  "$schema": "../fuente.schema.json",
+  "id": "ejemplo-mangapluscreators",
+  "name": "Ejemplo (MANGA Plus Creators)",
+  "lang": "multi",
+  "base": "https://mangaplus-creators.jp",
+  "hosts": [
+    "assets.mangaplus-creators.jp"
+  ],
+  "delay_ms": 800,
+  "headers": {
+    "Referer": "https://mangaplus-creators.jp/"
+  },
+  "series_path": "/titles/",
+  "nsfw": false,
+  "options": [
+    {
+      "id": "lang",
+      "name": "Idioma",
+      "default": 0,
+      "choices": [
+        {
+          "name": "Español",
+          "vars": {
+            "lang": "es"
+          }
+        },
+        {
+          "name": "English",
+          "vars": {
+            "lang": "en"
+          }
+        }
+      ]
+    }
+  ],
+  "browse": {
+    "url": "{base}/titles/{sort_raw}&l={lang}",
+    "search_url": "{base}/keywords?q={query}&s=date&lang={lang}",
+    "page_size": 31,
+    "item": "div.item-recent, div.item-search",
+    "title": ".title-area .title",
+    "link": ".image-area img@src",
+    "link_between": [
+      "/u/title/",
+      "/"
+    ],
+    "link_template": "{base}/titles/{id}",
+    "cover": ".image-area img@src"
+  },
+  "filters": {
+    "sorts": [
+      [
+        "Populares (30 días)",
+        "popular/?p=m"
+      ],
+      [
+        "Populares (7 días)",
+        "popular/?p=w"
+      ],
+      [
+        "Capítulos recientes",
+        "recent/?t=episode"
+      ],
+      [
+        "Series nuevas",
+        "recent/?t=title"
+      ]
+    ]
+  },
+  "rows": [
+    {
+      "name": "RECIÉN SALIDOS",
+      "sort": "recent/?t=episode"
+    },
+    {
+      "name": "NUEVOS",
+      "sort": "recent/?t=title"
+    }
+  ],
+  "chapters": {
+    "url": "{base}/titles/{series_id}/",
+    "id_after": "/titles/",
+    "item": "a.mod-item-series",
+    "name": ".number",
+    "link": "@href",
+    "date": ".first-update",
+    "next_page": ".mod-pagination a.next@href"
+  },
+  "pages": {
+    "url": "{chapter}",
+    "json_attr": "div[react=viewer]@data-pages",
+    "item": "pc",
+    "image": "image_url"
+  },
+  "details": {
+    "title": ".book-box div.title",
+    "synopsis": ".book-box div.summary",
+    "genres": ".book-box .genre-area .tag-genre",
+    "status": ".book-box .book-submit-type"
+  },
+  "version": 1
+}

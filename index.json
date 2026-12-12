@@ -1,0 +1,13 @@
+{
+  "name": "Mis fuentes de Panel",
+  "sources": [
+    {
+      "id": "ejemplo-mangapluscreators",
+      "name": "Ejemplo (MANGA Plus Creators)",
+      "lang": "multi",
+      "version": 1,
+      "file": "fuentes/ejemplo-mangapluscreators.json",
+      "nsfw": false
+    }
+  ]
+}

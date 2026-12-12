@@ -1,0 +1,38 @@
+# Revisa las fuentes, les sube la versión si cambiaron y arma index.json. Corre sola en cada push.
+name: Armar fuentes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Herramientas
+        run: pip install jsonschema cssselect
+      - name: Revisar y armar
+        env:
+          NOMBRE_REPO: ${{ github.event.repository.name }}
+        run: python scripts/armar.py
+      - name: Guardar los cambios (versiones e index.json)
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Armar fuentes: index.json y versiones"
+            git push
+          else
+            echo "Nada que cambiar."
+          fi

@@ -1,0 +1,54 @@
+{
+  "$schema": "../fuente.schema.json",
+  "id": "misitio",
+  "name": "Mi Sitio",
+  "lang": "es",
+  "base": "https://misitio.com",
+  "delay_ms": 1000,
+  "headers": {
+    "Referer": "https://misitio.com/"
+  },
+  "browse": {
+    "url": "{base}/buscar?q={query}&orden={sort}&pagina={page}",
+    "page_size": 24,
+    "item": "div.serie",
+    "title": ".titulo",
+    "link": "a@href",
+    "cover": "img@src"
+  },
+  "filters": {
+    "sorts": [
+      [
+        "Populares",
+        "populares"
+      ],
+      [
+        "Recientes",
+        "recientes"
+      ]
+    ]
+  },
+  "rows": [
+    {
+      "name": "RECIÉN SALIDOS",
+      "sort": "recientes"
+    }
+  ],
+  "chapters": {
+    "url": "{series}",
+    "item": "ul.capitulos li a",
+    "name": "",
+    "link": "@href",
+    "newest_first": true
+  },
+  "pages": {
+    "url": "{chapter}",
+    "images": [
+      "div.lector img"
+    ]
+  },
+  "details": {
+    "synopsis": ".sinopsis",
+    "genres": ".generos a"
+  }
+}
