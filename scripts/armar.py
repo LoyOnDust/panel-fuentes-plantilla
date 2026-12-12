@@ -19,6 +19,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA = RAIZ / "fuentes"
+TEMAS = RAIZ / "temas"
 INDICE = RAIZ / "index.json"
 HUELLAS = RAIZ / ".versiones.json"
 ESQUEMA = RAIZ / "fuente.schema.json"
@@ -66,7 +67,42 @@ def revisar_css(archivo: str, donde: str, regla: str) -> None:
             error(archivo, f"{donde}: el selector «{s}» no es válido ({e})")
 
 
+def mezclar(base: dict, encima: dict) -> dict:
+    """Como hace Panel con "extends": los objetos se juntan campo por campo; lo demás, gana `encima`."""
+    out = dict(base)
+    for k, v in encima.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = mezclar(out[k], v)
+        else:
+            out[k] = v
+    return out
+
+
+def con_tema(archivo: str, f: dict) -> tuple[dict, str]:
+    """La fuente completa (si usa "extends", con su tema) y el texto del tema (para la huella)."""
+    nombre = f.get("extends")
+    if not nombre:
+        return f, ""
+    ruta = TEMAS / f"{nombre}.json"
+    if not ruta.exists():
+        # puede estar solo en la plantilla pública: Panel lo baja al instalar; acá no se puede revisar entera
+        print(f"{archivo}: el tema «{nombre}» no está en temas/ (Panel lo va a buscar en la plantilla pública)")
+        return f, ""
+    texto = ruta.read_text(encoding="utf-8")
+    tema = json.loads(texto)
+    tema.pop("$schema", None)
+    tema.pop("version", None)
+    sin = {k: v for k, v in f.items() if k not in ("extends", "$schema")}
+    return mezclar(tema, sin), texto
+
+
 def revisar(archivo: str, f: dict) -> None:
+    if f.get("extends") and not (TEMAS / f"{f['extends']}.json").exists():
+        # sin el tema a mano solo se revisa lo propio
+        for campo in ("id", "name", "base"):
+            if campo not in f:
+                error(archivo, f"falta «{campo}»")
+        return
     for campo in ("id", "name", "base", "browse", "chapters", "pages"):
         if campo not in f:
             error(archivo, f"falta «{campo}»")
@@ -103,10 +139,11 @@ def revisar(archivo: str, f: dict) -> None:
                 revisar_css(archivo, f"details.{k}", v)
 
 
-def huella(f: dict) -> str:
-    """Lo que importa de la fuente (sin el número de versión)."""
+def huella(f: dict, tema: str = "") -> str:
+    """Lo que importa de la fuente (sin el número de versión). Si usa un tema, el tema también cuenta:
+    cuando se arregla el tema, las fuentes que lo usan suben de versión y Panel ofrece actualizarlas."""
     sin = {k: v for k, v in f.items() if k not in ("version", "$schema")}
-    return hashlib.sha256(json.dumps(sin, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return hashlib.sha256((json.dumps(sin, sort_keys=True, ensure_ascii=False) + tema).encode()).hexdigest()
 
 
 def main() -> int:
@@ -126,14 +163,18 @@ def main() -> int:
             error(ruta.name, f"el JSON no se entiende (renglón {e.lineno}, columna {e.colno}): {e.msg}")
             continue
         n = len(errores)
-        revisar(ruta.name, f)
+        completa, tema = con_tema(ruta.name, f)
+        if tema:
+            revisar(ruta.name, completa)
+        else:
+            revisar(ruta.name, f)
         if len(errores) > n:
             continue
         if f["id"] in ids:
             error(ruta.name, f"el id «{f['id']}» ya lo usa {ids[f['id']]}")
             continue
         ids[f["id"]] = ruta.name
-        h = huella(f)
+        h = huella(f, tema)
         ver = int(f.get("version") or 0)
         antes = huellas.get(f["id"], {})
         if antes.get("huella") != h:
@@ -152,6 +193,12 @@ def main() -> int:
             "file": f"fuentes/{ruta.name}",
             "nsfw": bool(f.get("nsfw", False)),
         })
+    if TEMAS.is_dir():
+        for ruta in sorted(TEMAS.glob("*.json")):
+            try:
+                revisar(f"../temas/{ruta.name}", json.loads(ruta.read_text(encoding="utf-8")))
+            except json.JSONDecodeError as e:
+                error(f"../temas/{ruta.name}", f"el JSON no se entiende (renglón {e.lineno}): {e.msg}")
     if errores:
         print(f"\n{len(errores)} problema(s):")
         for e in errores:

@@ -1,0 +1,8 @@
+{
+  "$schema": "../fuente.schema.json",
+  "id": "misitio",
+  "name": "Mi Sitio",
+  "lang": "es",
+  "extends": "madara",
+  "base": "https://misitio.com"
+}

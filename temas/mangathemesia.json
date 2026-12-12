@@ -1,0 +1,128 @@
+{
+  "$schema": "../fuente.schema.json",
+  "id": "tema-mangathemesia",
+  "name": "Tema MangaThemesia",
+  "version": 1,
+  "base": "https://ejemplo.com",
+  "delay_ms": 1000,
+  "headers": {
+    "Referer": "{base}/"
+  },
+  "series_path": "/manga/",
+  "browse": {
+    "url": "{base}/manga/?page={page}&order={sort}{filters}",
+    "search_url": "{base}/page/{page}/?s={query}",
+    "page_size": 20,
+    "item": ".listupd .bs .bsx, .listo .bs .bsx, .utao .uta .imgu",
+    "title": "a@title | .tt",
+    "link": "a@href",
+    "cover": "img@data-src | img@data-lazy-src | img@src"
+  },
+  "filters": {
+    "sorts": [
+      [
+        "Populares",
+        "popular"
+      ],
+      [
+        "Actualizados",
+        "update"
+      ],
+      [
+        "Nuevos",
+        "latest"
+      ],
+      [
+        "A-Z",
+        "title"
+      ]
+    ],
+    "tags": {
+      "param": "genre[]",
+      "options_from": {
+        "url": "{base}/manga/",
+        "item": "ul.genrez li",
+        "name": "label",
+        "value": "input@value"
+      }
+    },
+    "status": {
+      "param": "status",
+      "options": [
+        [
+          "En emisión",
+          "ongoing"
+        ],
+        [
+          "Terminado",
+          "completed"
+        ],
+        [
+          "En pausa",
+          "hiatus"
+        ]
+      ]
+    },
+    "types": {
+      "param": "type",
+      "options": [
+        [
+          "Manga",
+          "manga"
+        ],
+        [
+          "Manhwa",
+          "manhwa"
+        ],
+        [
+          "Manhua",
+          "manhua"
+        ],
+        [
+          "Cómic",
+          "comic"
+        ]
+      ]
+    }
+  },
+  "rows": [
+    {
+      "name": "RECIÉN SALIDOS",
+      "sort": "update"
+    },
+    {
+      "name": "NUEVOS",
+      "sort": "latest"
+    }
+  ],
+  "chapters": {
+    "url": "{series}/",
+    "item": "div.bxcl li, div.cl li, #chapterlist li",
+    "name": ".lch a | .chapternum | a",
+    "link": "a@href",
+    "date": ".chapterdate",
+    "newest_first": true
+  },
+  "pages": {
+    "url": "{chapter}/",
+    "script_after": [
+      "\"images\"",
+      "'images'",
+      "\"imageUrls\""
+    ],
+    "images": [
+      "div#readerarea img"
+    ],
+    "attrs": [
+      "data-src",
+      "data-lazy-src",
+      "src"
+    ]
+  },
+  "details": {
+    "title": ".entry-title",
+    "synopsis": ".entry-content[itemprop=description] | .desc",
+    "genres": ".mgen a, .seriestugenre a, div.gnr a",
+    "status": ".tsinfo .imptdt i"
+  }
+}

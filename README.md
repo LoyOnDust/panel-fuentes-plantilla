@@ -2,6 +2,8 @@
 
 Con esta plantilla armás tu propio repositorio de fuentes para [Panel](https://github.com/LoyOnDust/panel), el lector de mangas y cómics. Una **fuente** es un archivo `.json` que le explica a Panel cómo leer un sitio: dónde está el catálogo, cómo sacar la lista de capítulos y de dónde salen las imágenes. No hace falta programar: alcanza con saber mirar el código de una página con el navegador.
 
+Si el sitio está hecho con una plataforma conocida (como Madara o MangaThemesia, que usan cientos de sitios), tu fuente son **tres líneas**: ver [Temas](#temas-sitios-en-tres-líneas).
+
 Vos solo escribís las fuentes. Lo demás lo hace GitHub solo en cada cambio:
 
 - **revisa** que cada fuente esté bien escrita (si algo falla, te dice qué y dónde);
@@ -19,11 +21,15 @@ Vos solo escribís las fuentes. Lo demás lo hace GitHub solo en cada cambio:
 
 ## 2. Escribir tu fuente
 
+**Primero fijate si el sitio usa un tema** (ver [Temas](#temas-sitios-en-tres-líneas) más abajo): si es así, tu fuente son tres líneas y podés saltar al paso 3.
+
+Si no:
+
 1. Entrá a la carpeta `fuentes/`, abrí `_plantilla.json` y copiá todo su contenido.
 2. Creá un archivo nuevo en `fuentes/` con el nombre del sitio, por ejemplo `fuentes/misitio.json`, y pegá el contenido.
 3. Completá los campos (ver **Cómo se completa** más abajo).
 
-Los archivos que empiezan con `_` no se publican: `_plantilla.json` queda siempre como modelo.
+Los archivos que empiezan con `_` no se publican: `_plantilla.json` y `_ejemplo-madara.json` quedan siempre como modelo.
 
 En `fuentes/ejemplo-mangapluscreators.json` tenés una fuente completa que funciona, de un sitio real (MANGA Plus Creators, de Shueisha). Si te trabás, mirá cómo está hecha esa.
 
@@ -64,6 +70,50 @@ Para compartirla, pasá esa misma dirección. Cada vez que cambies una fuente, a
 
 ---
 
+## Temas: sitios en tres líneas
+
+Muchísimos sitios de mangas están hechos con las mismas plataformas de WordPress, y por dentro son iguales. Para esos hay **temas** en la carpeta `temas/`, con todo lo difícil ya resuelto (catálogo, búsqueda, filtros, capítulos y páginas). Tu fuente solo dice qué tema usa y dónde está el sitio:
+
+```json
+{
+  "$schema": "../fuente.schema.json",
+  "id": "misitio",
+  "name": "Mi Sitio",
+  "lang": "es",
+  "extends": "madara",
+  "base": "https://misitio.com"
+}
+```
+
+Tenés este modelo en `fuentes/_ejemplo-madara.json`.
+
+| Tema | Cómo reconocerlo |
+|---|---|
+| `madara` | Las direcciones de las series son `/manga/nombre/` y los capítulos aparecen en una lista con la clase `wp-manga-chapter`. En el código de la página suele decir `madara` o `wp-manga`. |
+| `mangathemesia` | El catálogo está en `/manga/?order=popular`, las series se ven como tarjetas con la clase `bs` y el lector tiene `readerarea`. En el código suele decir `ts_reader` o `themesia`. |
+
+Si el sitio tiene algo distinto, agregás solo eso y pisa lo del tema. Por ejemplo, si las portadas están en otro lado:
+
+```json
+{
+  "id": "misitio",
+  "name": "Mi Sitio",
+  "extends": "madara",
+  "base": "https://misitio.com",
+  "browse": { "cover": "img.portada@src" }
+}
+```
+
+Los objetos se juntan campo por campo: en el ejemplo, del `browse` del tema cambia solo la portada.
+
+**¿Dónde busca Panel el tema?** Primero en la carpeta `temas/` de tu repo y, si no está, en la [plantilla pública](https://github.com/LoyOnDust/panel-fuentes-plantilla/tree/main/temas). Si un tema se mejora en tu repo, la acción de GitHub sube sola la versión de todas tus fuentes que lo usan, y a quien las tenga instaladas le aparece **ACTUALIZAR**.
+
+**¿Querés sumar un tema?** Si encontrás otra plataforma que usan muchos sitios, armá su fuente completa en `temas/` (igual que una fuente común), probala en Panel con un par de sitios y mandá un *pull request* a la plantilla.
+
+Probá siempre tu fuente con **PROBAR UNA FUENTE…** aunque use un tema: algunos sitios cambian cosas chicas y ahí ves cuáles.
+
+---
+
 ## Cómo se completa una fuente
 
 Para encontrar los selectores, abrí el sitio en el navegador, tocá con el botón derecho lo que querés (un título, una portada) y elegí **Inspeccionar**. Ahí ves cómo se llama cada cosa en el código de la página.
@@ -77,7 +127,8 @@ Para encontrar los selectores, abrí el sitio en el navegador, tocá con el bot�
 | `lang` | `es`, `en`… o `multi` si se elige el idioma en las opciones. |
 | `base` | La dirección del sitio, sin barra al final: `https://misitio.com`. |
 | `delay_ms` | Cuánto espera entre pedidos, en milisegundos. Sé amable con el sitio: entre 500 y 2000. |
-| `headers` | Encabezados que manda en cada pedido. Muchos sitios piden `Referer`. |
+| `headers` | Encabezados que manda en cada pedido. Muchos sitios piden `Referer`; podés escribir `"{base}/"` y se completa con la dirección del sitio. |
+| `extends` | El tema del que sale todo lo demás (ver [Temas](#temas-sitios-en-tres-líneas)). |
 
 ### Reglas para leer datos
 
@@ -116,6 +167,7 @@ En `rows` van las filas del inicio. Usá `"RECIÉN SALIDOS"` (series con capítu
 | `name`, `link`, `date` | Reglas para el nombre, el enlace y la fecha. |
 | `newest_first` | `true` si el sitio los muestra del último al primero. |
 | `next_page` | Si la lista viene en varias páginas: regla para el enlace a la siguiente (`a.next@href`). |
+| `post_url` | Si en `url` no aparece ningún capítulo, Panel pide esta dirección por POST. Es para sitios que cargan la lista aparte, como los de WordPress con `"{series}/ajax/chapters/"`. |
 
 ### Las páginas: `pages`
 
@@ -124,6 +176,7 @@ En `rows` van las filas del inicio. Usá `"RECIÉN SALIDOS"` (series con capítu
 | `url` | La página del capítulo; casi siempre `"{chapter}"`. |
 | `images` | Selectores de las imágenes; se prueban en orden y gana el primero que encuentre 2 o más. |
 | `json_attr`, `item`, `image` | Para sitios que guardan la lista de imágenes como JSON adentro de un atributo (ver el ejemplo). |
+| `script_after` | Para sitios que arman la lista de imágenes con un script: el texto que va justo antes de la lista, por ejemplo `"\"images\""`. |
 
 ### La ficha: `details` (opcional)
 

@@ -1,0 +1,96 @@
+{
+  "$schema": "../fuente.schema.json",
+  "id": "tema-madara",
+  "name": "Tema Madara",
+  "version": 1,
+  "base": "https://ejemplo.com",
+  "delay_ms": 1000,
+  "headers": {
+    "Referer": "{base}/"
+  },
+  "series_path": "/manga/",
+  "browse": {
+    "url": "{base}/page/{page}/?s={query}&post_type=wp-manga&m_orderby={sort}{filters}",
+    "page_size": 10,
+    "item": "div.c-tabs-item__content, div.page-item-detail, .manga__item",
+    "title": ".post-title a | .post-title h3 | .post-title",
+    "link": ".post-title a@href | a@href",
+    "cover": "img@data-src | img@data-lazy-src | img@srcset | img@src"
+  },
+  "filters": {
+    "sorts": [
+      [
+        "Populares",
+        "views"
+      ],
+      [
+        "Tendencia",
+        "trending"
+      ],
+      [
+        "Actualizados",
+        "latest"
+      ],
+      [
+        "Nuevos",
+        "new-manga"
+      ],
+      [
+        "A-Z",
+        "alphabet"
+      ],
+      [
+        "Puntaje",
+        "rating"
+      ]
+    ],
+    "search_sort": "",
+    "tags": {
+      "param": "genre[]",
+      "options_from": {
+        "url": "{base}/?s=&post_type=wp-manga",
+        "item": ".checkbox-group .checkbox",
+        "name": "label",
+        "value": "input@value"
+      }
+    }
+  },
+  "rows": [
+    {
+      "name": "RECIÉN SALIDOS",
+      "sort": "latest"
+    },
+    {
+      "name": "NUEVOS",
+      "sort": "new-manga"
+    }
+  ],
+  "chapters": {
+    "url": "{series}/",
+    "item": "li.wp-manga-chapter",
+    "name": "a",
+    "link": "a@href",
+    "date": "span.chapter-release-date i | span.chapter-release-date",
+    "newest_first": true,
+    "post_url": "{series}/ajax/chapters/"
+  },
+  "pages": {
+    "url": "{chapter}?style=list",
+    "images": [
+      "div.page-break img",
+      "li.blocks-gallery-item img",
+      "div.reading-content img"
+    ],
+    "attrs": [
+      "data-src",
+      "data-lazy-src",
+      "src"
+    ]
+  },
+  "details": {
+    "title": "div.post-title h1 | div.post-title h3",
+    "synopsis": "div.description-summary div.summary__content | div.summary__content | div.manga-excerpt",
+    "genres": "div.genres-content a",
+    "status": "div.post-status div.summary-content"
+  }
+}

@@ -6,10 +6,7 @@
   "required": [
     "id",
     "name",
-    "base",
-    "browse",
-    "chapters",
-    "pages"
+    "base"
   ],
   "properties": {
     "$schema": {
@@ -56,7 +53,7 @@
       "additionalProperties": {
         "type": "string"
       },
-      "description": "Encabezados para todos los pedidos (por ejemplo {\"Referer\": \"https://misitio.com/\"})."
+      "description": "Encabezados para todos los pedidos (por ejemplo {\"Referer\": \"{base}/\"}; {base} se reemplaza por la dirección del sitio)."
     },
     "format": {
       "type": "string",
@@ -495,6 +492,10 @@
         "sort_by_number": {
           "type": "boolean",
           "description": "Ordenar por el número de dedupe."
+        },
+        "post_url": {
+          "type": "string",
+          "description": "Si en url no aparece ningún capítulo, se pide esta dirección por POST (sitios WordPress que cargan la lista aparte, como \"{series}/ajax/chapters/\")."
         }
       }
     },
@@ -552,6 +553,13 @@
             "type": "string"
           },
           "description": "Último recurso: imágenes cuya dirección tenga alguna de estas palabras."
+        },
+        "script_after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Si la lista de imágenes la arma un script (\"images\": [...]): textos que van justo antes de la lista en el código de la página."
         }
       }
     },
@@ -596,6 +604,25 @@
           "description": "Regla para el número de AniList."
         }
       }
+    },
+    "extends": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Tema del que sale todo lo demás (\"madara\", \"mangathemesia\"). Con esto alcanza con poner id, name y base; lo que agregues pisa lo del tema. Panel busca el tema en la carpeta temas/ de tu repo y, si no está, en la plantilla pública."
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "extends"
+      ]
+    },
+    {
+      "required": [
+        "browse",
+        "chapters",
+        "pages"
+      ]
+    }
+  ]
 }
