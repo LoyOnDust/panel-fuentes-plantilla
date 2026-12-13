@@ -210,6 +210,10 @@
             "type": "string"
           },
           "description": "Variables fijas extra para la dirección."
+        },
+        "tag_url": {
+          "type": "string",
+          "description": "Si el género va en la dirección (por ejemplo /genres/romance): la página a usar cuando se elige uno. {tag} es el género."
         }
       }
     },
@@ -286,6 +290,10 @@
                   "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
                 }
               }
+            },
+            "default": {
+              "type": "string",
+              "description": "Valor que se manda si no se eligió ninguno (por ejemplo \"ALL\" en sitios que siempre piden el parámetro)."
             }
           }
         },
@@ -342,6 +350,10 @@
                   "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
                 }
               }
+            },
+            "default": {
+              "type": "string",
+              "description": "Valor que se manda si no se eligió ninguno (por ejemplo \"ALL\" en sitios que siempre piden el parámetro)."
             }
           }
         },
@@ -398,6 +410,10 @@
                   "description": "Regla para leer un dato. HTML: selector CSS que toma el texto (\".titulo\"), \"selector@atributo\" para un atributo (\"img@src\", \"@href\" = el elemento mismo), \"last:selector\" para el último; varias opciones separadas con \" | \" (gana la primera que dé algo). JSON: una ruta (\"data.attributes.title.en\")."
                 }
               }
+            },
+            "default": {
+              "type": "string",
+              "description": "Valor que se manda si no se eligió ninguno (por ejemplo \"ALL\" en sitios que siempre piden el parámetro)."
             }
           }
         },

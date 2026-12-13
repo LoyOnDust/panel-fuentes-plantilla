@@ -149,12 +149,15 @@ Casi todos los campos que leen algo de la página usan **reglas**:
 |---|---|
 | `url` | La página del catálogo. Puede llevar variables: `{base}`, `{query}` (lo que se busca), `{sort}` (el orden), `{page}` (número de página), `{offset}`. |
 | `search_url` | Opcional: si el sitio busca en otra página, su dirección. |
+| `tag_url` | Opcional: si el género va en la dirección y no como parámetro (como `/genres/romance`), la página a usar cuando se elige un género. `{tag}` es el género elegido. |
 | `page_size` | Cuántas series trae cada página. Si llega esa cantidad, Panel pide la siguiente. Si el sitio no tiene más páginas, poné uno más de lo que trae. |
 | `item` | El selector de **cada serie** de la lista (por ejemplo `div.serie`). |
 | `title`, `link`, `cover` | Reglas, dentro de cada serie, para el título, el enlace y la portada. |
 | `link_between` + `link_template` | Para cuando el enlace de la lista no va a la serie (ver el ejemplo de MANGA Plus Creators). |
 
 En `filters.sorts` van los órdenes que se ven en Explorar: `["Nombre visible", "valor para {sort}"]`. El primero es el de **Populares**.
+
+Los géneros van en `filters.tags`: `param` es el nombre del parámetro que se agrega en `{filters}` (por ejemplo `genre`) y `options` la lista `["Nombre visible", "valor"]`. Si el sitio pide el parámetro siempre, aunque no elijas ningún género, poné `"default"` con el valor de "todos" (WEBTOON, por ejemplo, necesita `"default": "ALL"`).
 
 En `rows` van las filas del inicio. Usá `"RECIÉN SALIDOS"` (series con capítulos nuevos) y `"NUEVOS"` (series nuevas) como nombres: así se mezclan con las de las otras fuentes que tenga instaladas quien use Panel.
 
