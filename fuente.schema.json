@@ -117,6 +117,16 @@
                     "type": "string"
                   },
                   "description": "Variables de esta elección ({\"lang\": \"es\"} → {lang} en las direcciones)."
+                },
+                "each": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "Varias a la vez (\"Ambos\" idiomas): el catálogo y la búsqueda se piden una vez con cada juego de variables y se mezclan. Dejá también vars, para las versiones viejas de Panel."
                 }
               }
             }

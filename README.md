@@ -198,7 +198,15 @@ Por ejemplo, para elegir el idioma:
 ]
 ```
 
-Después usás `{lang}` en cualquier dirección. Todos los campos posibles, con su explicación, están en `fuente.schema.json`.
+Después usás `{lang}` en cualquier dirección.
+
+Si el sitio no tiene "todos los idiomas" pero querés ofrecer ver dos a la vez, sumá una elección con `each`: Panel pide el catálogo y la búsqueda una vez por cada juego de variables y mezcla los resultados. Dejá también `vars` (por ejemplo el primer idioma), que es lo que usan las versiones viejas de Panel:
+
+```json
+{ "name": "Ambos", "vars": { "lang": "es" }, "each": [{ "lang": "es" }, { "lang": "en" }] }
+```
+
+Todos los campos posibles, con su explicación, están en `fuente.schema.json`.
 
 ---
 
